@@ -1,0 +1,28 @@
+app.post("/upload", upload.single("file"), async (req, res) => {
+  try {
+    console.log("UPLOAD HIT");
+    console.log("FILE:", req.file);
+
+    if (!req.file) {
+      return res.status(400).json({ error: "No file uploaded" });
+    }
+
+    const result = await cloudinary.uploader.upload(req.file.path, {
+      resource_type: "auto"
+    });
+
+    console.log("CLOUDINARY RESULT:", result);
+
+    fs.unlinkSync(req.file.path);
+
+    res.json({
+      url: result.secure_url
+    });
+
+  } catch (err) {
+    console.log("🔥 UPLOAD ERROR FULL:", err);   // IMPORTANT
+    res.status(500).json({
+      error: err.message || "Upload failed"
+    });
+  }
+});
